@@ -5,6 +5,16 @@ name: check
 on:
   pull_request:
     branches: [main]
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
@@ -17,19 +27,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate dashboard JSON
-        run: make test-lint-json
-
-      - name: Compile Python
-        run: make test-lint-python
-
       - name: Install shellcheck
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck
 
-      - name: Lint shell scripts
-        run: make test-lint-shell
-
-      - name: Validate docker-compose.yml
-        run: make test-lint-compose
+      - name: Quality gate
+        run: make check
