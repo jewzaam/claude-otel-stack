@@ -48,17 +48,18 @@ measure-turn-gaps:  ## Measure longest OTEL-silent stretch inside a turn (DAYS=7
 test-lint-shell:  ## Lint shell scripts with shellcheck
 	@echo "==> Checking shell scripts"
 	@if command -v shellcheck > /dev/null 2>&1; then \
-		shellcheck bin/claude bin/codex tests/test-wrappers.sh && echo "OK"; \
+		shellcheck bin/claude bin/codex bin/wait-for-stack.sh tests/test-wrappers.sh && echo "OK"; \
 	else \
 		echo "SKIP: shellcheck not installed"; \
 	fi
 
-test-lint-compose:  ## Validate docker-compose.yml
+test-lint-compose:  ## Validate docker-compose.yml and docker-compose.local.yml
 	@if [ -z "$(COMPOSE)" ]; then \
 		echo "==> SKIP: no compose tool found (install docker, podman-compose, or docker-compose)"; \
 	else \
 		echo "==> Validating docker-compose.yml using $(COMPOSE)"; \
-		$(COMPOSE) -f docker-compose.yml config > /dev/null && echo "OK"; \
+		$(COMPOSE) -f docker-compose.yml config > /dev/null && \
+		$(COMPOSE) -f docker-compose.local.yml config > /dev/null && echo "OK"; \
 	fi
 
 local-up:  ## Start local Grafana on :3001 pointed at tailscale Prom/Loki/Tempo
@@ -72,17 +73,18 @@ local-up:  ## Start local Grafana on :3001 pointed at tailscale Prom/Loki/Tempo
 		echo "  then edit the three URLs to your Prometheus / Loki / Tempo endpoints"; \
 		exit 1; \
 	fi
-	podman-compose -f docker-compose.local.yml up -d
+	@test -n "$(COMPOSE)" || { echo "ERROR: no compose tool found (install docker, podman-compose, or docker-compose)"; exit 1; }
+	$(COMPOSE) -f docker-compose.local.yml up -d
 	@echo "Grafana: http://localhost:3001"
 
 local-down:  ## Stop local Grafana (keeps volume)
-	podman-compose -f docker-compose.local.yml down
+	$(COMPOSE) -f docker-compose.local.yml down
 
 local-restart:  ## Restart local Grafana stack
-	podman-compose -f docker-compose.local.yml restart
+	$(COMPOSE) -f docker-compose.local.yml restart
 
 local-logs:  ## Tail local Grafana + dashboard-sync logs
-	podman-compose -f docker-compose.local.yml logs -f
+	$(COMPOSE) -f docker-compose.local.yml logs -f
 
 help:  ## Show available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
