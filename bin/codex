@@ -11,7 +11,7 @@ set -euo pipefail
 export CODEX_PROJECT="$PWD"
 IFS=, read -ra attrs <<< "${OTEL_RESOURCE_ATTRIBUTES:-}"
 host_attrs=
-for attr in "${attrs[@]}"; do
+for attr in ${attrs[@]+"${attrs[@]}"}; do
     if [[ -n "$attr" && "$attr" != project=* ]]; then
         host_attrs="${host_attrs:+${host_attrs},}${attr}"
     fi

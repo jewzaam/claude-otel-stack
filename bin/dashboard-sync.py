@@ -73,13 +73,13 @@ def push_dashboard(dashboard):
 
 def read_file(outfile):
     try:
-        return json.loads(open(outfile).read())
+        return json.loads(open(outfile, encoding="utf-8").read())
     except Exception:
         return None
 
 
 def write_file(outfile, dashboard):
-    with open(outfile, "w") as f:
+    with open(outfile, "w", encoding="utf-8") as f:
         f.write(normalize(dashboard) + "\n")
 
 

@@ -5,3 +5,8 @@ __pycache__/
 config/grafana-datasources.local.yaml
 
 *.csv
+
+# Default outputs of the export targets: they hold prompts and tool arguments.
+claude-otel.json
+codex-otel.json
+turn-gaps.json
