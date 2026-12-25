@@ -184,7 +184,11 @@ def main():
     args = parser.parse_args()
     if args.days <= 0: parser.error("--days must be positive")
     now = datetime.now(timezone.utc)
-    sessions = sessions_from_events(fetch_events(args.loki_url, now - timedelta(days=args.days), now), args.project)
+    try:
+        sessions = sessions_from_events(fetch_events(args.loki_url, now - timedelta(days=args.days), now), args.project)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
     path = Path(args.output); path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report(sessions), indent=2) + "\n")
     print(f"Exported {len(sessions)} Claude sessions from Loki to {path}")
